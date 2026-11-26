@@ -1,0 +1,29 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ Platform / JetBrains IDE
+.idea/
+.intellijPlatform/
+.kotlin/
+*.iml
+*.ipr
+*.iws
+out/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Local secrets / signing keys
+*.pem
+*.key
+*.crt
+*.jks
+.env
+.env.*
+local.properties

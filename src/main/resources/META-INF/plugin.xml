@@ -1,0 +1,70 @@
+<idea-plugin>
+    <id>com.autotroph.drizzleguard</id>
+    <name>Drizzle Guard Pro</name>
+    <vendor email="char5742@users.noreply.github.com" url="https://github.com/char5742/drizzle-guard-pro">char5742</vendor>
+
+    <description><![CDATA[
+        <h2>Drizzle Guard Pro — Static Schema, Foreign Key &amp; Migration Guard for Drizzle ORM</h2>
+        <p>
+            Catch the subtle Drizzle ORM bugs that <code>tsc</code> and TypeScript cannot detect before they hit production PostgreSQL, MySQL, or SQLite databases.
+        </p>
+        <h3>8 High-Precision Static Analysis Rules (Zero False Positives)</h3>
+        <ul>
+            <li><b>DRZ001 — SET NULL on NOT NULL Column:</b> Flags <code>.notNull()</code> combined with <code>.references(..., { onDelete: 'set null' })</code> regardless of method chaining order.</li>
+            <li><b>DRZ002 — Cross-File Foreign Key Type Mismatch:</b> Resolves relative imports and aliases across schema files to detect incompatible SQL type families (e.g., <code>uuid</code> referencing <code>serial</code>) while respecting compatible pairs (<code>serial</code> &harr; <code>integer</code>, <code>bigserial</code> &harr; <code>bigint</code>).</li>
+            <li><b>DRZ003 — Non-Unique onConflict Target (PG 42P10):</b> Verifies single and composite <code>onConflictDoUpdate</code> / <code>onConflictDoNothing</code> targets against primary keys, <code>.unique()</code> columns, and composite <code>uniqueIndex()</code> definitions.</li>
+            <li><b>DRZ004 — TypeScript Schema vs. SQL Migration Drift:</b> Replays ordered <code>*.sql</code> migrations (<code>CREATE TABLE</code>, <code>ADD COLUMN</code>, <code>RENAME COLUMN</code>, <code>DROP COLUMN</code>, <code>SET/DROP NOT NULL</code>) and flags missing tables, missing columns, and nullability mismatches.</li>
+            <li><b>DRZ005 — Duplicate SQL Column &amp; Table Names:</b> Detects duplicate SQL column names inside a table and duplicate SQL table names within the same schema namespace while respecting separate <code>pgSchema()</code> / <code>mysqlSchema()</code> namespaces.</li>
+            <li><b>DRZ006 — SQL Injection in sql.raw():</b> Detects unparameterized template literal interpolations (<code>${...}</code>) inside <code>sql.raw()</code> while allowing safe tagged <code>sql`...`</code> templates and static <code>sql.raw('NOW()')</code> calls.</li>
+            <li><b>DRZ007 — Unregistered Schema Exports &amp; Config Glob Gaps:</b> Flags tables queried via <code>db.query.*</code> that are missing from <code>drizzle({ schema })</code> barrels, and schema files excluded by <code>drizzle.config.*</code> globs.</li>
+            <li><b>DRZ008 — Unindexed Foreign Key Columns:</b> Identifies foreign key columns missing a leading index, unique index, or primary key to prevent full-table scans during joins and cascading deletes.</li>
+        </ul>
+        <h3>Universal JetBrains IDE Support</h3>
+        <p>
+            Built purely on standard IntelliJ Platform APIs with its own comment-aware TypeScript/SQL engine — works out of the box in <b>WebStorm</b>, <b>IntelliJ IDEA</b>, <b>PhpStorm</b>, <b>GoLand</b>, <b>PyCharm</b>, and <b>Rider</b> (2024.2+).
+        </p>
+        <h3>Links &amp; Support</h3>
+        <ul>
+            <li>Source Code: <a href="https://github.com/char5742/drizzle-guard-pro">https://github.com/char5742/drizzle-guard-pro</a></li>
+            <li>Issue Tracker: <a href="https://github.com/char5742/drizzle-guard-pro/issues">https://github.com/char5742/drizzle-guard-pro/issues</a></li>
+        </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>1.0.0</h3>
+        <ul>
+            <li>Initial release of Drizzle Guard Pro with all 8 deterministic rules (DRZ001–DRZ008).</li>
+            <li>Real-time editor annotations for TypeScript/JavaScript/SQL Drizzle files.</li>
+            <li>Project-wide Drizzle Guard tool window and <b>Tools &gt; Scan Drizzle Schema &amp; Migrations</b> action with click-to-navigate diagnostics.</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <externalAnnotator
+                language=""
+                implementationClass="com.autotroph.drizzleguard.ide.DrizzleExternalAnnotator"/>
+
+        <toolWindow
+                id="Drizzle Guard"
+                secondary="true"
+                anchor="bottom"
+                icon="AllIcons.General.InspectionsEye"
+                factoryClass="com.autotroph.drizzleguard.ide.DrizzleGuardToolWindowFactory"/>
+
+        <notificationGroup
+                id="Drizzle Guard"
+                displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <action
+                id="com.autotroph.drizzleguard.ScanProjectAction"
+                class="com.autotroph.drizzleguard.ide.ScanProjectAction"
+                text="Scan Drizzle Schema &amp; Migrations"
+                description="Run cross-file Drizzle ORM schema, foreign key, upsert, SQL injection, and migration drift diagnostics">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
